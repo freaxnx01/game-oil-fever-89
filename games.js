@@ -42,16 +42,18 @@ function oilOut(g,x,y,d,f){const L=Math.round(13*Math.max(0,Math.min(1,f)));if(L
 class Base{
  constructor(cv,o){this.cv=cv;this.ctx=cv.getContext('2d');this.ctx.imageSmoothingEnabled=false;
   this.o=o;this.T=o.text||{};this.au=o.audio;this.phase='ready';this.dead=false;this.keys={};this.anim=0;this.elapsed=0;this.beganAt=0;
-  this.mouse={x:160,y:100,down:false,in:false};
+  this.mouse={x:160,y:100,x0:160,y0:100,down:false,in:false};
   this._kd=e=>{this.keys[e.code]=true;if(this.active())this.key(e.code);};
   this._ku=e=>{this.keys[e.code]=false;};
   this._mm=e=>{const r=this.cv.getBoundingClientRect();this.mouse.x=(e.clientX-r.left)/r.width*320;this.mouse.y=(e.clientY-r.top)/r.height*200;this.mouse.in=true;};
-  this._md=e=>{this._mm(e);this.mouse.down=true;if(this.active())this.click(this.mouse.x,this.mouse.y);};
+  this._md=e=>{this._mm(e);this.mouse.down=true;this.mouse.x0=this.mouse.x;this.mouse.y0=this.mouse.y;
+   try{this.cv.setPointerCapture(e.pointerId);}catch(err){}
+   if(this.active())this.click(this.mouse.x,this.mouse.y);};
   this._mu=()=>{this.mouse.down=false;};
   this._ml=()=>{this.mouse.in=false;this.mouse.down=false;};
   window.addEventListener('keydown',this._kd);window.addEventListener('keyup',this._ku);
-  cv.addEventListener('mousemove',this._mm);cv.addEventListener('mousedown',this._md);
-  window.addEventListener('mouseup',this._mu);cv.addEventListener('mouseleave',this._ml);
+  cv.addEventListener('pointermove',this._mm);cv.addEventListener('pointerdown',this._md);
+  window.addEventListener('pointerup',this._mu);cv.addEventListener('pointercancel',this._ml);cv.addEventListener('pointerleave',this._ml);
   this._last=performance.now();
   const loop=t=>{if(this.dead)return;const dt=Math.min(0.05,Math.max(0,(t-this._last)/1000));this._last=t;this.anim+=dt;
    if(this.phase==='run'){this.elapsed+=dt;this.step(dt);}else this.idle(dt);
@@ -66,8 +68,9 @@ class Base{
  end(res,msg){if(this.phase==='ended')return;this.phase='ended';this.endAt=this.anim;this.quiet();
   const cb=this.o.onEnd;cb&&setTimeout(()=>{if(!this.dead)cb(res,msg);},1100);}
  destroy(){this.dead=true;this.quiet();
-  window.removeEventListener('keydown',this._kd);window.removeEventListener('keyup',this._ku);window.removeEventListener('mouseup',this._mu);
-  this.cv.removeEventListener('mousemove',this._mm);this.cv.removeEventListener('mousedown',this._md);this.cv.removeEventListener('mouseleave',this._ml);}
+  window.removeEventListener('keydown',this._kd);window.removeEventListener('keyup',this._ku);window.removeEventListener('pointerup',this._mu);
+  this.cv.removeEventListener('pointermove',this._mm);this.cv.removeEventListener('pointerdown',this._md);
+  this.cv.removeEventListener('pointercancel',this._ml);this.cv.removeEventListener('pointerleave',this._ml);}
 }
 /* ============ DRILLING ============ */
 class DrillGame extends Base{
