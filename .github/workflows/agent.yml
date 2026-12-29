@@ -20,6 +20,8 @@ jobs:
       issue-number: ${{ github.event.issue.number }}
       runner-labels: '["ubuntu-latest"]'
       default-model: z-ai/glm-5.2
+      timeout-minutes: 110        # whole job; must stay above claude-timeout-minutes
+      claude-timeout-minutes: 90  # multi-task plans need far more than the 10-minute default
       pipeline-ref: v2
       agent: opencode
       ai-review-human-merge: true
