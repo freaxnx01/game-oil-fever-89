@@ -39,6 +39,10 @@ function oilIn(g,x,y,d,f){const L=Math.round(13*Math.max(0,Math.min(1,f)));if(L<
 function oilOut(g,x,y,d,f){const L=Math.round(13*Math.max(0,Math.min(1,f)));if(L<=0)return;
  if(d===0)px(g,x+11,y+13-L,4,L,C.oil);else if(d===2)px(g,x+11,y+13,4,L,C.oil);
  else if(d===3)px(g,x+13-L,y+11,L,4,C.oil);else px(g,x+13,y+11,L,4,C.oil);}
+// rounded-rect / bevelled-frame helpers ported from the approved design reference
+function rr(g,x,y,w,h,r,c){for(let j=0;j<h;j++){const k=Math.min(j,h-1-j);let i=k<r?Math.ceil(r-Math.sqrt(r*r-(r-k-0.5)**2)):0;px(g,x+i,y+j,w-2*i,1,c);}}
+function frm(g,x,y,w,h,hi,mid,lo){hi=hi||'#f4f4ff';mid=mid||'#c4c4e0';lo=lo||'#74749c';rr(g,x,y,w,h,5,lo);rr(g,x,y,w-1,h-1,5,hi);rr(g,x+1,y+1,w-2,h-2,4,mid);rr(g,x+3,y+3,w-5,h-5,3,hi);}
+function lerpP(P,x){for(let i=1;i<P.length;i++)if(x<=P[i][0]){const[a,b]=P[i-1],[c2,d]=P[i];return b+(d-b)*(x-a)/(c2-a);}return P[P.length-1][1];}
 class Base{
  constructor(cv,o){this.cv=cv;this.ctx=cv.getContext('2d');this.ctx.imageSmoothingEnabled=false;
   this.o=o;this.T=o.text||{};this.au=o.audio;this.phase='ready';this.dead=false;this.keys={};this.anim=0;this.elapsed=0;this.beganAt=0;
@@ -73,97 +77,108 @@ class Base{
   this.cv.removeEventListener('pointercancel',this._ml);this.cv.removeEventListener('pointerleave',this._ml);}
 }
 /* ============ DRILLING ============ */
+function gaugeFrame(g,x,y,l){rr(g,x,y,101,28,6,'#50507c');rr(g,x,y,100,27,6,'#f4f4ff');rr(g,x+2,y+2,97,24,5,'#7c7cac');rr(g,x+3,y+3,95,22,4,'#9c9ccc');
+ txt(g,l,x+50,y+3,'#50507c',F1,'center');txt(g,l,x+49,y+2,'#fff',F1,'center');px(g,x+10,y+15,80,7,'#000');}
+function gaugeBar(g,x,y,v){const n=Math.max(0,Math.min(80,v*80));for(let i=0;i<n;i+=2)px(g,x+10+i,y+15,1,7,'#fff');}
 class DrillGame extends Base{
- constructor(cv,o){super(cv,o);const d=o.diff||'normal';const R=rng((Date.now()&0xffff)^0x9e37);this.R=R;
-  this.speed={easy:2.7,normal:3.3,hard:4.1}[d]||3.3;
-  this.jit={easy:60,normal:95,hard:135}[d]||95;
-  this.x=160;this.vx=0;this.depth=0;this.stress=0;this.gushP=null;
-  this.path=new Float32Array(200);this.path.fill(160);
-  this.layers=[];let y=24,i=0;
-  while(y<200){const h=16+R()*20;this.layers.push({y0:y,y1:Math.min(202,y+h),hard:Math.min(1,0.12+i*0.15+R()*0.12)});y+=h;i++;}
-  this.rocks=[];for(let k=0;k<10;k++)this.rocks.push({x:36+R()*248,y:64+R()*112,r:4.5+R()*6.5,hit:false});
-  this.ox=80+R()*160;
-  this.buildBg();}
- buildBg(){const g=this.mkbg();const Rg=rng(0xBEEF);
-  const sky=[['#9cc0ea',8],['#8cb4e4',6],['#7ca8de',6],['#6c9cd6',4]];
-  let y=0;for(let i=0;i<sky.length;i++){px(g,0,y,320,sky[i][1],sky[i][0]);
-   if(i<sky.length-1)dith(g,0,y+sky[i][1]-1,320,2,sky[i][0],sky[i+1][0]);y+=sky[i][1];}
-  g.fillStyle='#f8e8a0';g.beginPath();g.arc(38,9,7,0,7);g.fill();
-  g.fillStyle='#fdf4cc';g.beginPath();g.arc(36,8,4,0,7);g.fill();
-  dith(g,84,6,30,4,'#e8f0fa','#9cc0ea');dith(g,88,4,20,2,'#e8f0fa','#9cc0ea');dith(g,238,12,34,4,'#dce8f6','#7ca8de');
-  derrickSil(g,300,24,12,'#3a4a6a');derrickSil(g,282,24,9,'#3a4a6a');
-  for(let i=0;i<this.layers.length;i++){const L=this.layers[i];px(g,0,L.y0,320,L.y1-L.y0,LCOLS[Math.min(5,i)][0]);}
-  for(let i=1;i<this.layers.length;i++){const L=this.layers[i];
-   dith(g,0,L.y0-1,320,3,LCOLS[Math.min(5,i-1)][0],LCOLS[Math.min(5,i)][0]);}
-  for(let i=0;i<this.layers.length;i++){const L=this.layers[i];const c=LCOLS[Math.min(5,i)];
-   for(let k=0;k<110;k++)px(g,(Rg()*320)|0,L.y0+2+((Rg()*Math.max(1,L.y1-L.y0-3))|0),Rg()<0.3?2:1,1,c[1]);}
-  px(g,0,24,320,3,'#4a7c30');for(let i=0;i<70;i++)px(g,(Rg()*320)|0,24+((Rg()*3)|0),1,1,'#3a6424');
-  for(const r of this.rocks){
-   g.fillStyle='#221e1a';g.beginPath();g.arc(r.x,r.y,r.r+1,0,7);g.fill();
-   g.fillStyle='#565049';g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.fill();
-   g.fillStyle='#6e675e';g.beginPath();g.arc(r.x-r.r*0.3,r.y-r.r*0.35,r.r*0.5,0,7);g.fill();
-   g.fillStyle='#3c3730';g.beginPath();g.arc(r.x+r.r*0.25,r.y+r.r*0.3,r.r*0.45,0,7);g.fill();}
-  g.fillStyle='#241809';g.beginPath();g.ellipse(this.ox,187,24,10,0,0,7);g.fill();
-  g.fillStyle=C.oil;g.beginPath();g.ellipse(this.ox,187,22,9,0,0,7);g.fill();
-  px(g,this.ox-10,182,5,1,'#2c2417');px(g,this.ox-6,184,3,1,'#2c2417');
-  g.strokeStyle='#1c1410';g.lineWidth=1;g.beginPath();
-  g.moveTo(146,24);g.lineTo(159,3);g.moveTo(174,24);g.lineTo(161,3);
-  g.moveTo(150,18);g.lineTo(170,18);g.moveTo(153,12);g.lineTo(167,12);g.moveTo(156,7);g.lineTo(164,7);
-  g.moveTo(150,18);g.lineTo(167,12);g.moveTo(170,18);g.lineTo(153,12);g.stroke();
-  px(g,156,1,9,3,'#1c1410');px(g,158,0,5,1,'#1c1410');
-  px(g,168,18,15,6,'#6a4022');px(g,167,16,17,2,'#1c1410');px(g,176,20,4,4,'#2c1c10');
-  plate(g,3,3,92,18);txt(g,this.T.depth||'DEPTH',8,5,C.cream,F1);
-  plate(g,225,3,92,18);txt(g,this.T.stress||'STRESS',229,5,C.cream,F1);}
+ constructor(cv,o){super(cv,o);this.s=OilLogic.newDrill(o.diff||'normal',rng((Date.now()&0xffff)^0x9e37));
+  this.vR=rng((Date.now()&0xfff)^0x51);this.gushP=null;this.derrick={x:110,base:70,top:35};
+  this.buildBg();this.buildEarth();}
  onBegin(){this.au&&this.au.drillStart();}
  quiet(){this.au&&this.au.drillStop();}
- hardAt(y){let i=0;for(const L of this.layers){if(y>=L.y0&&y<L.y1)return L.hard;i++;}return 1;}
- step(dt){const y=24+this.depth,h=this.hardAt(y);
-  this.au&&this.au.drillSet(h);
-  const prev=Math.floor(this.depth);
-  this.depth+=this.speed*dt;
-  this.vx+=(this.R()-0.5)*this.jit*(0.25+h)*dt;
-  let st=this.dir();
-  if(this.mouse.down&&this.mouse.in)st+=Math.max(-1,Math.min(1,(this.mouse.x-this.x)/10));
-  this.vx+=st*85*dt;
-  this.vx*=Math.exp(-2.6*dt);
-  this.x+=this.vx*dt*2.4;
-  for(const r of this.rocks){const dx=this.x-r.x,dy=y-r.y;
-   if(dx*dx+dy*dy<(r.r+2)*(r.r+2)&&!r.hit){r.hit=true;this.vx+=(dx>=0?1:-1)*(26+this.R()*22);this.stress=Math.min(1,this.stress+0.1);this.au&&this.au.clank();}}
-  if(this.x<14){this.x=14;this.vx=Math.abs(this.vx)*0.3;}
-  if(this.x>306){this.x=306;this.vx=-Math.abs(this.vx)*0.3;}
-  const idx=Math.min(199,Math.floor(this.depth));
-  for(let j=prev+1;j<=idx;j++)this.path[j]=this.x;
-  this.path[idx]=this.x;
-  const over=Math.max(0,Math.abs(this.vx)-15);
-  this.stress=Math.max(0,Math.min(1,this.stress+(over*0.018*(0.35+h)-0.06)*3*dt));
-  if(this.stress>=1){this.au&&this.au.snap();this.end('fail','snap');return;}
-  if(this.depth>=158){
-   if(Math.abs(this.x-this.ox)<=20){this.gushP=[];this.au&&this.au.gush();this.end('win','gusher');}
-   else this.end('fail','dry');}}
+ buildEarth(){const N=OilLogic.LAYERS,bandH=60,buf=document.createElement('canvas');buf.width=84;buf.height=N*bandH+104;const g=buf.getContext('2d');const Rg=rng(0xD12E);
+  for(let i=0;i<N;i++){const c=LCOLS[Math.min(5,i)];px(g,0,i*bandH,84,bandH,c[0]);
+   for(let k=0;k<260;k++)px(g,(Rg()*84)|0,i*bandH+((Rg()*bandH)|0),Rg()<0.3?2:1,1,c[1]);
+   if(i)dith(g,0,i*bandH-1,84,3,LCOLS[Math.min(5,i-1)][0],c[0]);}
+  const last=LCOLS[Math.min(5,N-1)];px(g,0,N*bandH,84,104,last[0]);
+  for(let k=0;k<420;k++)px(g,(Rg()*84)|0,N*bandH+((Rg()*104)|0),Rg()<0.3?2:1,1,last[1]);
+  this.earth=buf;this.earthScale=bandH/20;}
+ buildBg(){const g=this.mkbg();const R=rng(0xD12);
+  px(g,0,0,320,200,'#000');
+  frm(g,0,0,224,200);px(g,4,4,215,192,'#2430e8');for(let y=4;y<80;y+=2)px(g,4,y,215,1,'#2028d8');
+  const top=[[4,66],[108,11],[219,66]],front=[[4,70],[53,92],[110,68],[168,92],[219,73]];
+  const dome=x=>150-26*Math.cos((x-110)/62*1.25);
+  for(let x=4;x<219;x++){const f=lerpP(front,x),t=lerpP(top,x);
+   const cut=[[0,'#6a3410'],[4,'#c8804c'],[20,'#74502c'],[37,'#a8602c'],[54,'#96501f']];
+   px(g,x,t+4,1,f-t,'#1c8a18');
+   for(const[o,c]of cut){const sm=79-9*Math.cos((x-110)/57.5*Math.PI),k=Math.min(1,o/54),yy=f*(1-k)+sm*k+o;px(g,x,yy,1,196-yy,c);}
+   const d=Math.max(dome(x),f+50);px(g,x,d,1,196-d,'#5c1c10');
+   if((x>53&&x<110)||x>168){g.fillStyle='rgba(30,10,0,.17)';g.fillRect(x,f|0,1,196-f);}
+   if(x%2)for(const o of[4,20,37])px(g,x,f+o-1,1,1,o===4?'#8a5028':'#8a5830');}
+  for(let i=0;i<500;i++){const x=4+R()*215|0,f=lerpP(front,x),y=f+6+R()*90;if(y<140)px(g,x,y,R()<0.4?2:1,1,R()<0.5?'rgba(0,0,0,.13)':'rgba(255,220,160,.1)');}
+  for(const x of[53,168,110])for(let y=lerpP(front,x);y<150;y+=3)px(g,x,y,1,1,'#e8b878');
+  const clear=[[40,72],[62,58],[108,48],[146,56],[190,80],[168,90],[110,66],[53,89]];
+  const path=new Path2D('M'+clear.map(p=>p.join(' ')).join('L')+'Z');
+  g.fillStyle='#8c4c1c';g.fill(path);g.save();g.clip(path);
+  for(let i=0;i<620;i++)px(g,38+R()*154,46+R()*46,1+R()*3|0,1,['#a86428','#70380f','#c07c38','#5c2c0c'][R()*4|0]);
+  for(let i=0;i<60;i++){const a=i/60;px(g,112+a*70,60+a*24+Math.sin(a*9)*3,5,3,'#2a9c20');}
+  g.restore();
+  for(let i=0;i<9;i++)px(g,143+i*0.9-(i>5?1:0),64+i*1.6,6-Math.abs(i-4)*0.7,2,i%3===1?'#7090ff':'#2438e0');
+  for(const[x,y,s]of[[66,74,7],[78,67,8],[48,68,5],[72,80,4]]){rr(g,x,y,s+2,s*0.7|0,2,'#6c6c7c');rr(g,x,y,s+1,(s*0.7|0)-1,2,'#d8dcec');px(g,x+1,y,s-2,1,'#fff');}
+  const T=[];for(let i=0;i<900;i++){const x=5+R()*213,y=12+R()*80;const t=lerpP(top,x),f=lerpP(front,x);if(y<t+3||y>f-1)continue;if(g.isPointInPath(path,x,y+3)||g.isPointInPath(path,x,y-2))continue;T.push([x,y]);}
+  T.sort((a,b)=>a[1]-b[1]);const keep=[];for(const t of T)if(!keep.some(k=>Math.hypot(k[0]-t[0],(k[1]-t[1])*1.5)<5.2))keep.push(t);
+  g.save();g.beginPath();g.rect(4,4,215,192);g.clip();
+  for(const[x,y]of keep){const rad=5+R()*1.6;for(const[dx,dy,s,c]of[[0,1,rad,'#04480a'],[0,0,rad-0.6,'#0c7c10'],[-1,-1,rad-2,'#1cac1c'],[-1.6,-2,rad-3.6,'#48dc38']]){g.fillStyle=c;for(let j=-s;j<=s;j++){const w=Math.sqrt(s*s-j*j);g.fillRect(x+dx-w|0,y+dy+j*0.85|0,w*2|0,1);}}
+   for(let k=0;k<4;k++)px(g,x-rad*0.7+R()*rad*1.4,y-rad*0.6+R()*rad,1,1,R()<0.5?'#0a6410':'#30c428');}
+  g.restore();
+  const dx=this.derrick.x,b=this.derrick.base,h=this.derrick.base-this.derrick.top;
+  const L=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++)px(g,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,1,1,c);};
+  let q=[];for(let i=0;i<=6;i++){const t=i/6;q.push([10*(1-t)+1.5,b-h*t]);}
+  for(let i=0;i<6;i++){const[w,y]=q[i],[w2,y2]=q[i+1];L(dx-w,y,dx+w2,y2,'#9494ac');L(dx+w,y,dx-w2,y2,'#9494ac');L(dx-w,y,dx+w,y,'#c8c8dc');}
+  L(dx-11.5,b,dx-1.5,b-h,'#fff');L(dx+11.5,b,dx+1.5,b-h,'#e4e4f4');L(dx-3,b+2,dx-1,b-h,'#d8d8ec');px(g,dx-3,b-h-3,6,3,'#fff');px(g,dx-1,b-h-7,2,4,'#e03020');
+  rr(g,4,186,215,10,2,'#8c8cbc');px(g,104,150,14,46,'#000');
+  gaugeFrame(g,5,139,this.T.deviation||'DEVIATION');gaugeFrame(g,5,168,this.T.pressure||'PRESSURE');
+  gaugeFrame(g,118,139,this.T.status||'STATUS');gaugeFrame(g,118,168,this.T.firmness||'FIRMNESS');
+  frm(g,227,0,93,90);rr(g,231,4,84,81,3,'#0c8420');for(let y=4;y<85;y+=2)px(g,231,y,84,1,'#0a7a1c');
+  for(const r of[8,16,24,32])for(let a=0;a<360;a+=1){const m=a%90;if(m<9||m>81)continue;const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);px(g,273+c*r*1.05,40+s*r,1,1,'#40e048');px(g,273+c*(r-1)*1.05,40+s*(r-1),1,1,'#28b838');}
+  for(let i=-5;i<=5;i++)if(i%2){px(g,273+i*7,40,3,1,'#28b838');px(g,273,40+i*6,1,3,'#28b838');}
+  txt(g,this.T.scanner||'SCANNER',273,75,'#50f058',F1,'center');
+  frm(g,227,92,93,108);}
+ step(dt){const k=this.keys,m=this.mouse,s=this.s;
+  let ix=this.dir(),iy=((k.ArrowUp||k.KeyW)?-1:0)+((k.ArrowDown||k.KeyS)?1:0);
+  if(m.down){const c=v=>Math.max(-1,Math.min(1,v/24));ix+=c(m.x-m.x0);iy+=c(m.y-m.y0);}
+  const was=OilLogic.drillStatus(s),layer=OilLogic.drillLayer(s);
+  OilLogic.stepDrill(s,dt,ix,iy);
+  this.au&&this.au.drillSet(s.layers[OilLogic.drillLayer(s)]);
+  if(OilLogic.drillLayer(s)!==layer)this.au&&this.au.clank();
+  if(was!=='critical'&&OilLogic.drillStatus(s)==='critical')this.au&&this.au.tick();
+  if(s.result==='snap'){this.au&&this.au.snap();this.end('fail','snap');}
+  else if(s.result==='gusher'){this.gushP=[];this.au&&this.au.gush();this.end('win','gusher');}}
  idle(dt){if(this.gushP&&this.anim-this.endAt<4){
-   if(this.anim-this.endAt<2.6)for(let i=0;i<5;i++)this.gushP.push({x:158+Math.random()*4,y:22,vx:(Math.random()-0.5)*36,vy:-(55+Math.random()*55),a:0});
+   if(this.anim-this.endAt<2.6)for(let i=0;i<5;i++)this.gushP.push({x:110+Math.random()*4-2,y:33,vx:(Math.random()-0.5)*36,vy:-(55+Math.random()*55),a:0});
    for(const p of this.gushP){p.a+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=85*dt;}
    this.gushP=this.gushP.filter(p=>p.y<205);}}
- draw(){const g=this.ctx;
+ draw(){const g=this.ctx,s=this.s,d=this.derrick;
   g.drawImage(this.bg,0,0);
-  const dep=Math.min(199,Math.floor(this.depth));
-  const won=this.gushP&&this.phase==='ended';
-  for(let i=0;i<=dep;i++){const X=this.path[i];px(g,X-1,24+i,3,1,'#2a1c12');px(g,X,24+i,1,1,won?C.oil:'#6a4a26');}
-  for(let i=10;i<=dep;i+=16)px(g,this.path[i]-2,24+i,5,2,'#1a1008');
-  if(this.gushP){const k=Math.min(1,(this.anim-this.endAt)/3);
-   g.fillStyle=C.oil;g.beginPath();g.ellipse(160,26,6+k*40,2+k*3.5,0,0,7);g.fill();}
-  if(this.phase!=='ended'||!this.gushP){
-   const h=this.hardAt(24+this.depth);const jx=this.phase==='run'?(this.R()-0.5)*2*(0.3+h):0;
-   const hx=(this.x+jx)|0,hy=(24+Math.min(172,this.depth))|0;const f=((this.anim*14)|0)%2;
-   px(g,hx-3,hy-2,7,2,'#b8b8c2');px(g,hx-3,hy-2,7,1,'#dcdce4');
-   px(g,hx-2,hy,5,2,'#8a8a94');
-   if(f){px(g,hx-2,hy+2,2,2,'#d8d8e2');px(g,hx+1,hy+2,2,2,'#d8d8e2');px(g,hx-1,hy+4,3,1,'#8a8a94');}
-   else{px(g,hx-1,hy+2,3,2,'#d8d8e2');px(g,hx-2,hy+4,2,1,'#8a8a94');px(g,hx+1,hy+4,2,1,'#8a8a94');}
-   if(this.phase==='run'&&h>0.5&&this.R()<0.55){
-    px(g,hx+(this.R()<0.5?-5:4),hy+1+((this.R()*3)|0),1,1,this.R()<0.5?'#f8e070':'#ffffff');}}
-  if(this.gushP)for(const p of this.gushP)px(g,p.x,p.y,2,2,C.oil);
-  txt(g,String(Math.min(9999,(this.depth*12)|0)).padStart(4,'0')+'M',10,11,C.led,F2);
-  ledSeg(g,229,12,11,this.stress,this.stress>0.7&&this.blink(6));}
+  const snapped=this.phase==='ended'&&s.result==='snap';
+  const grow=Math.min(76,s.depth/100*76);
+  px(g,d.x-1,d.base,3,snapped?Math.min(grow,40):grow,'#fff');px(g,d.x+1,d.base,1,snapped?Math.min(grow,40):grow,'#a0a0b8');
+  const st=OilLogic.drillStatus(s);
+  gaugeBar(g,5,139,OilLogic.deviation(s));gaugeBar(g,5,168,s.pressure);gaugeBar(g,118,168,s.layers[OilLogic.drillLayer(s)]);
+  const stxt=this.T[st]||{ok:'OK',warning:'WARNING',critical:'CRITICAL'}[st];
+  const stcol=st==='critical'?(this.blink(6)?'#fff':'#e03828'):st==='warning'?'#f0b020':'#38e858';
+  txt(g,stxt,118+50,139+13,stcol,F1,'center');
+  const cx=273+Math.max(-1,Math.min(1,s.x))*34,cy=40+Math.max(-1,Math.min(1,s.y))*32;
+  rr(g,cx-3,cy-3,7,7,3,'#ff6420');px(g,cx-1,cy-1,3,3,'#ffd070');
+  for(const[a,c,w,h]of[[-6,0,3,1],[4,0,3,1],[0,-6,1,3],[0,4,1,3]])px(g,cx+a,cy+c,w,h,'#fff');
+  const srcY=Math.max(0,Math.min(this.earth.height-104,s.depth*this.earthScale));
+  g.drawImage(this.earth,0,srcY,84,104,231,96,84,104);
+  if(snapped){
+   px(g,269,96,8,19,'#8888a4');px(g,271,96,2,19,'#fff');px(g,268,108,10,3,'#8888a4');px(g,268,108,9,1,'#fff');
+   for(let i=0;i<8;i++)px(g,269+i,115+((i%3)-1),1,2,'#2c2418');
+   const fx=279;px(g,fx,122,14,5,'#9898b4');px(g,fx,122,13,2,'#fff');px(g,fx-2,127,18,6,'#7c7c98');px(g,fx-2,127,17,4,'#e4e4f4');
+   for(let i=0;i<4;i++){px(g,fx-2+i*5,132,3,4,'#f4f4ff');px(g,fx+i*5,132,1,4,'#74748c');}
+  }else{
+   const crit=st==='critical';const sx=crit?Math.round((this.vR()-0.5)*2):0;const tf=((this.anim*10)|0)%2;
+   px(g,269+sx,96,8,44,'#8888a4');px(g,269+sx,96,7,44,'#d4d4e8');px(g,271+sx,96,2,44,'#fff');
+   for(const y of[108,128]){px(g,268+sx,y,10,3,'#8888a4');px(g,268+sx,y,9,1,'#fff');}
+   px(g,266+sx,140,14,5,'#9898b4');px(g,266+sx,140,13,2,'#fff');
+   px(g,264+sx,145,18,6,'#7c7c98');px(g,264+sx,145,17,4,'#e4e4f4');
+   for(let i=0;i<4;i++){const ty=150+(tf&&i%2?1:0);px(g,264+sx+i*5,ty,3,4,'#f4f4ff');px(g,266+sx+i*5,ty,1,4,'#74748c');}
+  }
+  if(this.gushP){const kk=Math.min(1,(this.anim-this.endAt)/3);
+   g.fillStyle=C.oil;g.beginPath();g.ellipse(d.x,d.top-2,6+kk*20,2+kk*3,0,0,7);g.fill();
+   for(const p of this.gushP)px(g,p.x,p.y,2,2,C.oil);}}
 }
 /* ============ PIPELINE ============ */
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
