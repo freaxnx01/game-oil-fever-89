@@ -149,7 +149,7 @@ test("pipeline: lines never cross and every line is connected", () => {
   const COLS = 14, ROWS = 12;
   const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];         // N E S W
   const PIECES = { V: [0, 2], H: [1, 3], NE: [0, 1], NW: [0, 3], SE: [1, 2], SW: [2, 3] };
-  const CPU = { easy: 1.45, normal: 1.0, hard: 0.72 };     // seconds per piece
+  const CPU = { easy: 2.75, normal: 1.9, hard: 1.35 };     // seconds per piece
   const LAY = 0.35, UNDO = 0.6;                            // player: seconds until the next move
   const key = (x, y) => x + "," + y;
 

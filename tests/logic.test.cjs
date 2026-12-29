@@ -40,8 +40,8 @@ function race(diff, seed, every) {
 }
 test("pipeline: doing nothing loses, a brisk player wins, a slow one mostly loses", () => {
   assert.equal(rate((i) => race("normal", i, 0).result, "beaten") + rate((i) => race("normal", i, 0).result, "blocked"), 1);
-  assert.ok(rate((i) => race("normal", i, 0.6).result, "delivered") > 0.8);
-  assert.ok(rate((i) => race("normal", i, 1.6).result, "delivered") < 0.4);
+  assert.ok(rate((i) => race("normal", i, 1.2).result, "delivered") > 0.8);
+  assert.ok(rate((i) => race("normal", i, 3).result, "delivered") < 0.4);
 });
 
 test("pipeline: only fitting pieces go down, undo takes the last one back", () => {
