@@ -1,6 +1,6 @@
 # Oil Fever '89 🛢️🔥
 
-An original homage to late-80s oil-tycoon arcade mini-games — pick a rig, drill for crude, race pipeline against the clock, or fight a wellhead fire. Chunky 320×200 pixel art, an original 4-tune chiptune soundtrack, full English/German toggle.
+An original homage to late-80s oil-tycoon arcade mini-games — pick a rig, drill for crude, race a rival crew with your pipeline, or fight a wellhead fire. Chunky 320×200 pixel art, an original 4-tune chiptune soundtrack, full English/German toggle.
 
 **▶ Play it here: `https://github.freaxnx01.ch/game-oil-fever-89/`**
 
@@ -9,8 +9,8 @@ An original homage to late-80s oil-tycoon arcade mini-games — pick a rig, dril
 ## Features
 
 - **3 self-contained mini-games**, arcade-cabinet menu to pick one: Drilling, Pipeline, Firefighting
-- **Drilling** — steer the bit around rock and boulders, watch the STRESS meter, reach the oil pocket before the drill string snaps
-- **Pipeline** — lay pipe on an 8×5 grid to route oil to the tank before the well flow catches an unconnected joint
+- **Drilling** — a cut-away landscape with instruments: keep the drifting crosshair centred on the scanner. Firm rock drifts harder, deviation builds up pressure, and full pressure breaks the drill
+- **Pipeline** — a race on a 14×12 grid: build your orange line from the bottom right to the top left while a rival crew builds the pink one. Lines cannot cross, so you can cut each other off
 - **Firefighting** — plant timed dynamite near a burning derrick and get clear before it detonates, without overheating or running out of charges
 - **No scoring** — a pure toy/arcade loop: play → win or fail → retry or back to menu
 - **Original chiptune soundtrack** (4 tunes) and all sound effects synthesized live via Web Audio — no audio files
@@ -22,9 +22,11 @@ An original homage to late-80s oil-tycoon arcade mini-games — pick a rig, dril
 
 | Input | Action |
 |---|---|
-| Arrow keys / A-D | Steer / walk (per game) |
-| Mouse (hold) | Steer/move toward pointer |
-| Space | Start / plant dynamite / place pipe / confirm overlay action |
+| Arrow keys / WASD | Steer the drill / lay the next pipe in that direction / walk (A-D) |
+| Press and drag | Steer the drill like a joystick / walk toward the pointer |
+| Tap a piece, or 1-6 | Lay that pipe piece |
+| Backspace, or tap the last piece | Take the last pipe piece back |
+| Space | Start / plant dynamite / confirm overlay action |
 | Esc | Back to menu from any game |
 
 ## Running locally
@@ -33,7 +35,13 @@ Open `index.html` in any modern browser — that's it. No build step, no depende
 
 ## Tech
 
-Plain HTML/CSS/vanilla JS, framework-free. `games.js` holds the three game engines and all Canvas2D pixel-art painters; `audio.js` is a small Web Audio step-sequencer/tracker plus one-shot SFX; `index.html` is the arcade-cabinet shell (menu, HUD toolbar, instruction/result overlays) and the shell's own tiny state machine.
+Plain HTML/CSS/vanilla JS, framework-free. `logic.js` holds the rules of Drilling and Pipeline without any DOM; `games.js` holds the three games and all Canvas2D pixel-art painters; `audio.js` is a small Web Audio step-sequencer/tracker plus one-shot SFX; `index.html` is the arcade-cabinet shell (menu, HUD toolbar, instruction/result overlays) and the shell's own tiny state machine.
+
+## Tests
+
+```
+node --test tests/*.test.cjs
+```
 
 ## License
 
