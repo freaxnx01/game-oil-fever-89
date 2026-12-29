@@ -170,26 +170,28 @@ const GAMES = { drill: 'DrillGame', pipe: 'PipeGame', fire: 'FireGame' };
 const PROPS = { difficulty: 'normal', crt: true, volume: 0.25 };
 
 const STR = {
-en:{sub:'THREE OILFIELD ACTION GAMES',g1:'DRILLING',g1d:'Guide the bit down to the oil pocket',g2:'PIPELINE',g2d:'Lay pipe to the tank before the oil arrives',g3:'FIREFIGHTING',g3d:'Blow out a burning well with dynamite',
+en:{sub:'THREE OILFIELD ACTION GAMES',g1:'DRILLING',g1d:'Keep the drill on course down to the oil',g2:'PIPELINE',g2d:'Race a rival crew to the far corner',g3:'FIREFIGHTING',g3d:'Blow out a burning well with dynamite',
  music:'MUSIC',sfx:'SFX',on:'ON',off:'OFF',menu:'MENU',plant:'SET TNT',start:'START',retry:'RETRY',win:'SUCCESS',fail:'FAILED',
  foot:"AN ORIGINAL HOMAGE TO THE OIL-TYCOON CLASSICS OF '89 - ORIGINAL ART AND MUSIC - CLICK ANYWHERE TO ENABLE SOUND",
  titles:{drill:'DRILLING',pipe:'PIPELINE',fire:'FIREFIGHTING'},
- hints:{drill:'STEER: ARROWS / A-D - OR HOLD MOUSE',pipe:'CLICK CELL - OR ARROWS + SPACE',fire:'WALK: ARROWS / A-D - TNT: SPACE'},
- instr:{drill:['Steer the drill bit down to the dark oil pocket at the bottom.','Arrow keys or A/D steer. Or hold the mouse button to pull the bit toward the pointer.','Hard rock and boulders knock the bit off course. If STRESS maxes out, the string snaps!'],
-  pipe:['Connect the well (bottom right) to the tank (top left).','Click a cell to lay the next piece from the queue. Or move the cursor with arrows and lay with SPACE. Useless pieces can be dumped on spare cells.','When the countdown hits zero the oil starts flowing. If it reaches open pipe: spill!'],
+ hints:{drill:'STEER: ARROWS / WASD - OR PRESS AND DRAG',pipe:'TAP A PIECE OR ARROWS - BACKSPACE: UNDO',fire:'WALK: ARROWS / A-D - TNT: SPACE'},
+ instr:{drill:['Keep the crosshair in the middle of the scanner until the drill reaches the oil.','Steer with the arrow keys or WASD. Or press anywhere and drag, like a joystick.','The firmer the rock, the stronger the drift. If PRESSURE is full, the drill breaks!'],
+  pipe:['Build your orange line from the bottom right to the top left. The pink crew builds too!','Tap a piece in the palette, press 1-6, or use the arrows. Backspace takes the last piece back.','Lines cannot cross. Cut the rivals off before they cut you off!'],
   fire:['The well is ablaze! Blow the fire out before the derrick collapses.','Walk with arrows or A/D. SPACE sets a dynamite charge. Then RUN.','Close enough snuffs the flame. Too close at detonation, or too much HEAT, and it is over.']},
- msgs:{gusher:'GUSHER! THE WELL COMES IN.',dry:'DRY HOLE. YOU MISSED THE POCKET.',snap:'THE DRILL STRING SNAPPED!',delivered:'OIL DELIVERED TO THE TANK!',spill:'OIL SPILL! THE FIELD IS RUINED.',capped:'FIRE OUT - WELL CAPPED!',singed:'TOO CLOSE TO THE BLAST!',late:'THE DERRICK COLLAPSED...',nodyn:'OUT OF DYNAMITE!',hot:'TOO HOT! HE HAD TO FLEE.'},
- cv:{depth:'DEPTH',stress:'STRESS',next:'NEXT',oilin:'OIL IN',flow:'OIL FLOWING',heat:'HEAT',time:'TIME',tnt:'TNT',well:'WELL',tank:'TANK'}},
-de:{sub:'DREI OELFELD-ACTION-SPIELE',g1:'BOHREN',g1d:'Fuehre den Meissel hinab zur Oeltasche',g2:'PIPELINE',g2d:'Verlege Rohre zum Tank, bevor das Oel kommt',g3:'FEUER LOESCHEN',g3d:'Sprenge das Feuer am brennenden Turm aus',
- music:'MUSIK',sfx:'SOUND',on:'AN',off:'AUS',menu:'MENUE',plant:'TNT LEGEN',start:'START',retry:'NOCHMAL',win:'ERFOLG',fail:'FEHLSCHLAG',
- foot:"EINE ORIGINAL-HOMMAGE AN DIE OELBARON-KLASSIKER VON '89 - EIGENE GRAFIK UND MUSIK - FUER SOUND IRGENDWO KLICKEN",
- titles:{drill:'BOHREN',pipe:'PIPELINE',fire:'LOESCHEN'},
- hints:{drill:'STEUERN: PFEILE / A-D - ODER MAUS HALTEN',pipe:'ZELLE KLICKEN - ODER PFEILE + LEER',fire:'LAUFEN: PFEILE / A-D - TNT: LEERTASTE'},
- instr:{drill:['Steuere den Bohrmeissel hinab zur dunklen Oeltasche am Grund.','Pfeiltasten oder A/D steuern. Oder Maustaste halten und den Meissel zum Zeiger ziehen.','Hartes Gestein lenkt den Meissel ab. Ist STRESS am Anschlag, bricht das Gestaenge!'],
-  pipe:['Verbinde die Quelle (unten rechts) mit dem Tank (oben links).','Klicke eine Zelle fuer das naechste Rohrstueck. Oder Pfeile + LEERTASTE. Unbrauchbare Stuecke auf freie Zellen abladen.','Laeuft der Countdown ab, fliesst das Oel. Erreicht es offenes Rohr: Oelpest!'],
-  fire:['Die Quelle brennt! Loesche das Feuer, bevor der Turm einstuerzt.','Laufen mit Pfeilen oder A/D. LEERTASTE legt eine Ladung. Dann RENN!','Nah genug erstickt die Flamme. Zu nah bei der Zuendung, oder zu viel HITZE, und aus.']},
- msgs:{gusher:'OELFONTAENE! DIE QUELLE SPRUDELT.',dry:'TROCKENES LOCH. TASCHE VERFEHLT.',snap:'DAS GESTAENGE IST GEBROCHEN!',delivered:'OEL IM TANK ANGEKOMMEN!',spill:'OELPEST! DAS FELD IST RUINIERT.',capped:'FEUER AUS - QUELLE GESICHERT!',singed:'ZU NAH AN DER EXPLOSION!',late:'DER BOHRTURM IST EINGESTUERZT...',nodyn:'KEIN DYNAMIT MEHR!',hot:'ZU HEISS! ER MUSSTE FLIEHEN.'},
- cv:{depth:'TIEFE',stress:'STRESS',next:'NEXT',oilin:'OEL IN',flow:'OEL FLIESST',heat:'HITZE',time:'ZEIT',tnt:'TNT',well:'QUELLE',tank:'TANK'}}};
+ msgs:{gusher:'GUSHER! THE WELL COMES IN.',snap:'THE DRILL STRING SNAPPED!',delivered:'OIL DELIVERED - YOU WERE FIRST!',beaten:'THE RIVALS WERE FASTER.',blocked:'CUT OFF! NO WAY TO THE GOAL.',capped:'FIRE OUT - WELL CAPPED!',singed:'TOO CLOSE TO THE BLAST!',late:'THE DERRICK COLLAPSED...',nodyn:'OUT OF DYNAMITE!',hot:'TOO HOT! HE HAD TO FLEE.'},
+ cv:{deviation:'DEVIATION',pressure:'PRESSURE',firmness:'FIRMNESS',status:'STATUS',ok:'OK',warning:'WARNING',critical:'CRITICAL',scanner:'SCANNER',
+  pipeline:'PIPELINE',build:'BUILD!',cutoff:'RIVALS|CUT OFF!',blocked:'CUT OFF!',heat:'HEAT',time:'TIME',tnt:'TNT'}},
+de:{sub:'DREI ÖLFELD-ACTION-SPIELE',g1:'BOHREN',g1d:'Halte den Bohrer auf Kurs bis zum Öl',g2:'PIPELINE',g2d:'Bau schneller als die Konkurrenz ans Ziel',g3:'FEUER LÖSCHEN',g3d:'Sprenge das Feuer am brennenden Turm aus',
+ music:'MUSIK',sfx:'SOUND',on:'AN',off:'AUS',menu:'MENÜ',plant:'TNT LEGEN',start:'START',retry:'NOCHMAL',win:'ERFOLG',fail:'FEHLSCHLAG',
+ foot:"EINE ORIGINAL-HOMMAGE AN DIE ÖLBARON-KLASSIKER VON '89 - EIGENE GRAFIK UND MUSIK - FÜR SOUND IRGENDWO KLICKEN",
+ titles:{drill:'BOHREN',pipe:'PIPELINE',fire:'LÖSCHEN'},
+ hints:{drill:'STEUERN: PFEILE / WASD - ODER DRÜCKEN UND ZIEHEN',pipe:'STÜCK ANTIPPEN ODER PFEILE - BACKSPACE: ZURÜCK',fire:'LAUFEN: PFEILE / A-D - TNT: LEERTASTE'},
+ instr:{drill:['Halte das Fadenkreuz in der Mitte des Scanners, bis der Bohrer beim Öl ist.','Steuere mit Pfeiltasten oder WASD. Oder drücke irgendwo und ziehe, wie bei einem Joystick.','Je fester das Gestein, desto stärker die Abweichung. Ist der DRUCK voll, bricht der Bohrer!'],
+  pipe:['Bau Deine orange Leitung von unten rechts nach oben links. Die rosa Konkurrenz baut auch!','Tippe ein Stück in der Palette an, drücke 1-6 oder nimm die Pfeiltasten. Backspace nimmt das letzte Stück zurück.','Leitungen dürfen sich nicht kreuzen. Schneide der Konkurrenz den Weg ab, bevor sie es tut!'],
+  fire:['Die Quelle brennt! Lösche das Feuer, bevor der Turm einstürzt.','Laufen mit Pfeilen oder A/D. LEERTASTE legt eine Ladung. Dann RENN!','Nah genug erstickt die Flamme. Zu nah bei der Zündung, oder zu viel HITZE, und aus.']},
+ msgs:{gusher:'ÖLFONTÄNE! DIE QUELLE SPRUDELT.',snap:'DAS GESTÄNGE IST GEBROCHEN!',delivered:'ÖL GELIEFERT - DU WARST SCHNELLER!',beaten:'DIE KONKURRENZ WAR SCHNELLER.',blocked:'ABGESCHNITTEN! KEIN WEG ZUM ZIEL.',capped:'FEUER AUS - QUELLE GESICHERT!',singed:'ZU NAH AN DER EXPLOSION!',late:'DER BOHRTURM IST EINGESTÜRZT...',nodyn:'KEIN DYNAMIT MEHR!',hot:'ZU HEISS! ER MUSSTE FLIEHEN.'},
+ cv:{deviation:'ABWEICHUNG',pressure:'DRUCK',firmness:'HÄRTE',status:'STATUS',ok:'OK',warning:'ACHTUNG',critical:'KRITISCH',scanner:'SCANNER',
+  pipeline:'PIPELINE',build:'BAUEN!',cutoff:'GEGNER|BLOCKIERT!',blocked:'BLOCKIERT!',heat:'HITZE',time:'ZEIT',tnt:'TNT'}}};
 
 const state = { screen:'menu', overlay:'none', lang:'en', music:true, sfx:true, result:null };
 let game = null, au = null;

@@ -68,3 +68,14 @@ test("pipeline: lines never cross and every line is connected", () => {
     });
   }
 });
+
+test('fits says where a piece would go, without laying it', () => {
+  const s = L.newPipe('normal', rng(3)), [x, y] = s.me.start;
+  assert.deepEqual(L.fits(s, 'H'), { x: x - 1, y, from: 1, exit: 3 });
+  assert.deepEqual(L.fits(s, 'V'), { x, y: y - 1, from: 2, exit: 0 });
+  assert.equal(L.fits(s, 'NW'), null);
+  assert.equal(s.me.cells.length, 0);
+  assert.equal(L.lay(s, 'NW'), false);
+  assert.equal(L.lay(s, 'H'), true);
+  assert.equal(L.fits(s, 'V'), null);
+});

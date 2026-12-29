@@ -122,23 +122,27 @@
   const canExit = (s, l, x, y, exit) => open(s, l, x + DIRS[exit][0], y + DIRS[exit][1]);
 
   // The cell the player builds next, with the side it is entered from.
-  // Before the first piece the line leaves the start towards s.first (0 = up, 3 = left).
-  function nextCell(s) { return target(s.me, s.first === undefined ? 3 : s.first); }
+  // Before the first piece both ways are open; the left one is shown.
+  function nextCell(s) { return target(s.me, 3); }
 
-  // Lay piece type t at the end of the player's line. Returns true when it fits.
-  function lay(s, t) {
-    if (s.result || s.wait > 0) return false;
-    const p = PIECES[t]; if (!p) return false;
+  // Where piece type t would go at the end of the player's line: {x, y, from, exit}, or null.
+  function fits(s, t) {
+    const p = PIECES[t]; if (!p) return null;
     const starts = s.me.cells.length ? [null] : [3, 0];
     for (const d of starts) {
       const n = d === null ? head(s.me) : target(s.me, d);
       if (!p.includes(n.from) || !open(s, s.me, n.x, n.y)) continue;
       const exit = p[0] === n.from ? p[1] : p[0];
-      if (!canExit(s, s.me, n.x, n.y, exit)) continue;
-      append(s, s.me, n.x, n.y, n.from, exit); s.wait = LAY;
-      return true;
+      if (canExit(s, s.me, n.x, n.y, exit)) return { x: n.x, y: n.y, from: n.from, exit };
     }
-    return false;
+    return null;
+  }
+  // Lay it there. Returns true when it fits.
+  function lay(s, t) {
+    const f = s.result || s.wait > 0 ? null : fits(s, t);
+    if (!f) return false;
+    append(s, s.me, f.x, f.y, f.from, f.exit); s.wait = LAY;
+    return true;
   }
   // Same by direction: pick the piece that leaves the next cell towards d (0 N, 1 E, 2 S, 3 W).
   function layTowards(s, d) {
@@ -184,6 +188,6 @@
     if (!route(m.start[0], m.start[1], m.goal, (x, y) => !!s.solid[key(x, y)] || has(s.cpu, x, y) || (isEnd(x, y) && !(x === m.goal[0] && y === m.goal[1])))) s.result = "blocked";
   }
 
-  const api = { DIRS, PIECES, COLS, ROWS, LAYERS, LAY, newDrill, stepDrill, deviation, drillStatus, drillLayer, newPipe, stepPipe, lay, layTowards, undo, nextCell, head, open, route, pieceFor };
+  const api = { DIRS, PIECES, COLS, ROWS, LAYERS, LAY, newDrill, stepDrill, deviation, drillStatus, drillLayer, newPipe, stepPipe, fits, lay, layTowards, undo, nextCell, head, open, route, pieceFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.OilLogic = api;
 })(typeof window !== "undefined" ? window : globalThis);
